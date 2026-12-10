@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SONIC: ADVENTURE OF PROBABILITY</title>
+<style>
+:root{--blue:#1e5eff;--dark:#0b2a8a;--yellow:#ffd400;--green:#2fae3a;--brown:#8a5a2b;--red:#e8202a;--ink:#14213d}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);min-height:100vh;
+background:linear-gradient(#69d0ff 0,#c9f0ff 45%,#58c84a 45%,#2fae3a 100%) fixed}
+body:after{content:"";position:fixed;left:0;right:0;bottom:0;height:46px;z-index:-1;
+background:repeating-conic-gradient(var(--brown) 0 25%,#b27a3f 0 50%) 0 0/46px 46px;border-top:8px solid #1f8a2b}
+h1,h2,h3{font-style:italic;font-weight:900;margin:.3em 0;line-height:1.1}
+h1{font-size:clamp(2rem,7vw,4rem);color:var(--yellow);text-shadow:3px 3px 0 var(--dark),-1px -1px 0 var(--dark),0 5px 0 var(--dark)}
+h2{font-size:clamp(1.5rem,4.5vw,2.2rem);color:var(--dark)}
+.pg{max-width:860px;margin:0 auto;padding:14px 14px 70px;animation:in .45s ease-out}
+@keyframes in{from{opacity:0;transform:translateX(40px) skewX(-6deg)}to{opacity:1;transform:none}}
+.card{background:#fff;border:3px solid var(--blue);border-radius:18px;padding:16px 18px;box-shadow:0 6px 0 var(--dark);margin:12px 0;line-height:1.55}
+.sub{margin:0 0 8px;font-weight:700;color:#0d3b66}
+.btn,button.tab,.tabs button{font:inherit;font-weight:800;cursor:pointer;border-radius:999px}
+.btn{background:var(--yellow);color:var(--ink);border:3px solid var(--dark);border-bottom-width:6px;padding:10px 20px;margin:5px 4px;font-size:1rem}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(3px);border-bottom-width:3px}
+.btn.b{background:var(--blue);color:#fff}.btn.g{background:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:4px solid #ff7a00;outline-offset:2px}
+.hud{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--dark);color:#fff;padding:8px 12px;font-size:.9rem}
+.hud b{background:rgba(255,255,255,.15);padding:3px 10px;border-radius:99px;white-space:nowrap}
+.hud button{font:inherit;background:var(--yellow);border:0;border-radius:99px;padding:4px 12px;font-weight:800;cursor:pointer}
+.bar{flex:1 1 110px;height:14px;background:#06174d;border-radius:99px;overflow:hidden;border:2px solid #fff}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--yellow),#ff9d00);transition:width .6s}
+.em{display:inline-block;width:14px;height:14px;transform:rotate(45deg);border:2px solid #fff;margin:0 3px;background:#888;vertical-align:middle}
+.em.on{box-shadow:0 0 8px 2px #fff}
+.hero{text-align:center;padding-top:26px}
+.track{position:relative;height:120px;overflow:hidden;margin:10px 0}
+.track .sonic{position:absolute;bottom:4px;width:96px;animation:run 4.2s linear infinite,bob .3s ease-in-out infinite alternate}
+@keyframes run{from{left:-110px}to{left:100%}}@keyframes bob{to{margin-bottom:10px}}
+.ring{display:inline-block;width:1em;height:1em;border-radius:50%;border:.22em solid #ffc400;vertical-align:-.12em;box-shadow:inset 0 0 0 1px #b88400}
+.chars{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+.ch{background:#fff;border:3px solid var(--blue);border-radius:14px;padding:6px 12px;font-weight:800;font-size:.9rem}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{border:3px solid var(--dark);background:#fff;padding:6px 14px}
+.tabs button.on{background:var(--blue);color:#fff}
+table{border-collapse:collapse;margin:8px 0}td,th{border:2px solid var(--blue);padding:5px 12px;text-align:center}th{background:#e5eeff}
+pre{background:#f0f6ff;border-radius:10px;padding:10px;overflow-x:auto;font-size:.95rem}
+.box{background:#fffbe0;border-left:6px solid var(--yellow);padding:8px 12px;border-radius:8px;margin:8px 0}
+.f{font-size:1.15rem;font-weight:800;text-align:center;background:#e5eeff;border-radius:10px;padding:8px;margin:8px 0}
+.q{border-top:2px dashed #b8cdf5;padding:10px 0}.q:first-child{border:0}
+.opts{display:grid;gap:6px}
+.opt{font:inherit;text-align:left;background:#f4f8ff;border:2px solid var(--blue);border-radius:12px;padding:8px 12px;cursor:pointer}
+.opt:hover:not(:disabled){background:#dbe8ff}
+.opt.good{background:#c9f7cf;border-color:#1c8c2c}.opt.bad{background:#ffd0d0;border-color:var(--red)}
+.fb{margin:6px 0 0;padding:6px 10px;border-radius:8px;font-size:.95rem}.fb.g{background:#e3fbe6}.fb.w{background:#ffe8e8}
+input[type=text],textarea{width:100%;font:inherit;padding:9px 12px;border:3px solid var(--blue);border-radius:12px}
+textarea{min-height:70px}
+label.ck{display:block;padding:5px 0}
+.map{display:flex;flex-direction:column;gap:12px}
+.node{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:3px solid var(--blue);border-radius:18px;padding:10px 14px;max-width:560px;box-shadow:0 5px 0 var(--dark)}
+.node.l{opacity:.55;filter:grayscale(.7)}.node.d{border-color:#1c8c2c}.node .ico{font-size:2rem}
+.node>div{flex:1 1 150px}
+.chips span{display:inline-block;background:#fff;border:2px solid var(--blue);border-radius:99px;padding:3px 12px;margin:3px;font-weight:700}
+.win{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(11,42,138,.82);text-align:center;color:#fff;animation:in .3s}
+.win h1{animation:pulse .6s ease-in-out infinite alternate}@keyframes pulse{to{transform:scale(1.08)}}
+.fall{position:fixed;top:-30px;font-size:1.6rem;z-index:60;animation:fall 1.8s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.pop{position:fixed;z-index:60;left:50%;top:40%;font-size:2rem;font-weight:900;color:var(--yellow);text-shadow:2px 2px 0 var(--dark);animation:up 1s forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-90px);opacity:0}}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:14px}
+.modal .card{max-width:520px;max-height:85vh;overflow:auto;margin:0}
+.big{font-size:clamp(3rem,14vw,5.5rem);font-weight:900;color:var(--blue);line-height:1}
+.emring{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+.emring .em{width:34px;height:34px;animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(405deg)}}
+@media(max-width:520px){.node{margin-left:0!important}.card{padding:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="sonic" viewBox="0 0 100 100">
+<path d="M26 34 4 26 20 46 0 52 22 62 8 80 38 74Z" fill="#1e5eff" stroke="#0b2a8a" stroke-width="2"/>
+<ellipse cx="50" cy="82" rx="22" ry="14" fill="#1e5eff" stroke="#0b2a8a" stroke-width="2"/>
+<ellipse cx="40" cy="95" rx="15" ry="6" fill="#e8202a" stroke="#0b2a8a" stroke-width="2"/>
+<ellipse cx="68" cy="95" rx="15" ry="6" fill="#e8202a" stroke="#0b2a8a" stroke-width="2"/>
+<circle cx="50" cy="46" r="32" fill="#1e5eff" stroke="#0b2a8a" stroke-width="2"/>
+<ellipse cx="66" cy="58" rx="22" ry="16" fill="#f5cfa0" stroke="#0b2a8a" stroke-width="2"/>
+<ellipse cx="52" cy="38" rx="9" ry="12" fill="#fff" stroke="#0b2a8a" stroke-width="2"/>
+<ellipse cx="70" cy="38" rx="9" ry="12" fill="#fff" stroke="#0b2a8a" stroke-width="2"/>
+<circle cx="55" cy="40" r="4" fill="#111"/><circle cx="72" cy="40" r="4" fill="#111"/>
+<circle cx="86" cy="50" r="5" fill="#111"/>
+<path d="M62 66q10 6 20 0" stroke="#111" stroke-width="2.5" fill="none"/>
+</symbol></defs></svg>
+<div id="app"></div>
+<div id="layer"></div>
+
+<script>
+"use strict";
+/* ============ DATA ============ */
+const EMC=["#ff3b3b","#3b8bff","#2ecc40","#ffd400","#b05cff","#f4f4f4","#26d7e0"];
+const ex=(k,d,t,p,j)=>`<div class=box><b>Diketahui:</b> ${d}<br><b>Ditanya:</b> ${t}<br><b>Pembahasan:</b> ${p}<br><b>Jawaban akhir:</b> ${j}</div>`;
+const LV=[
+{z:"Green Hill Zone",ic:"🌴",s:"Pengenalan peluang",t:"Level 1 – Green Hill Zone",sub:"Pengenalan Peluang",
+m:`<h3>A. Pengertian Peluang</h3><p><b>Peluang</b> merupakan ukuran kemungkinan terjadinya suatu kejadian dalam sebuah percobaan.</p>
+<p>Nilai peluang berada pada rentang 0 sampai 1:</p><ul><li><b>0</b> = mustahil (tidak mungkin terjadi)</li><li><b>0 sampai 1</b> = mungkin terjadi</li><li><b>1</b> = pasti terjadi</li></ul>
+<p>Contoh: Sonic berlari melewati 100 ring. Mendapat ring emas pada lintasan ring itu hampir pasti; menemukan ring hijau yang tidak ada adalah mustahil.</p>`,
+x:ex(1,"Sebuah dadu bermata 1 sampai 6 dilempar satu kali.","Peluang muncul angka 7 dan peluang muncul angka kurang dari 7.","Tidak ada mata dadu 7, sehingga n(A) = 0 dan P(A) = 0/6 = 0. Semua mata dadu (6 buah) kurang dari 7, sehingga P(B) = 6/6 = 1.","Peluang angka 7 = 0 (mustahil); peluang angka kurang dari 7 = 1 (pasti)."),
+q:[{q:"Peluang adalah ukuran ... terjadinya suatu kejadian dalam suatu percobaan.",o:["kemungkinan","kepastian","kecepatan","jumlah percobaan"],a:0,e:"Peluang mengukur kemungkinan terjadinya suatu kejadian."},
+{q:"Kejadian yang mustahil terjadi memiliki nilai peluang ....",o:["0","1/2","1","2"],a:0,e:"Kejadian mustahil memiliki peluang 0."},
+{q:"Matahari terbit dari timur adalah kejadian dengan peluang ....",o:["0","0,5","1","-1"],a:2,e:"Kejadian pasti memiliki peluang 1."}]},
+{z:"Emerald Forest",ic:"🌲",s:"Ruang sampel",t:"Level 2 – Emerald Forest",sub:"Ruang Sampel",
+m:`<h3>B. Ruang Sampel</h3><p><b>Ruang sampel</b> (S) adalah himpunan seluruh hasil yang mungkin muncul dalam suatu percobaan.</p>
+<ul><li>Satu dadu: S = {1, 2, 3, 4, 5, 6}</li><li>Satu uang logam: S = {Angka, Gambar}</li><li>Dua uang logam: S = {AA, AG, GA, GG}</li></ul>
+<p><b>Cara dengan tabel</b> (dua uang logam; A = Angka, G = Gambar):</p>
+<table><tr><th></th><th>A</th><th>G</th></tr><tr><th>A</th><td>AA</td><td>AG</td></tr><tr><th>G</th><td>GA</td><td>GG</td></tr></table>
+<p><b>Cara dengan diagram pohon:</b></p>
+<pre>Koin 1   Koin 2   Hasil
+  A ──┬── A   →  AA
+      └── G   →  AG
+  G ──┬── A   →  GA
+      └── G   →  GG</pre><p>Banyak anggota ruang sampel ditulis n(S) = 4.</p>`,
+x:ex(2,"Dua uang logam dilempar bersamaan.","Ruang sampel dan n(S).","Koin 1 punya 2 kemungkinan (A atau G), koin 2 juga 2 kemungkinan. Dengan tabel atau diagram pohon diperoleh AA, AG, GA, GG.","S = {AA, AG, GA, GG} dan n(S) = 4."),
+q:[{q:"Ruang sampel pelemparan satu dadu adalah ....",o:["{1, 2, 3, 4, 5}","{1, 2, 3, 4, 5, 6}","{2, 4, 6}","{Angka, Gambar}"],a:1,e:"Satu dadu memiliki mata 1 sampai 6."},
+{q:"Dua uang logam dilempar. Banyak anggota ruang sampel adalah ....",o:["2","3","4","6"],a:2,e:"S = {AA, AG, GA, GG}, jadi n(S) = 4."},
+{q:"Satu dadu dan satu uang logam dilempar bersamaan. n(S) = ....",o:["8","10","12","36"],a:2,e:"n(S) = 6 × 2 = 12."}]},
+{z:"Mystic Cave",ic:"🕳️",s:"Titik sampel",t:"Level 3 – Mystic Cave",sub:"Titik Sampel",
+m:`<h3>C. Titik Sampel</h3><p><b>Titik sampel</b> adalah setiap anggota dari ruang sampel.</p>
+<p>Contoh: S = {1, 2, 3, 4, 5, 6}. Titik sampelnya adalah 1, 2, 3, 4, 5, dan 6.</p>
+<p>Sebuah <b>kejadian</b> adalah himpunan bagian dari ruang sampel. Contoh: kejadian muncul angka genap A = {2, 4, 6}, maka titik sampel A adalah 2, 4, dan 6.</p>`,
+x:ex(3,"Sebuah dadu dilempar. Kejadian A adalah muncul bilangan genap.","Titik sampel kejadian A dan n(A).","Mata dadu genap adalah 2, 4, dan 6, sehingga A = {2, 4, 6}.","Titik sampel A adalah 2, 4, 6 dan n(A) = 3."),
+q:[{q:"Pada S = {1, 2, 3, 4, 5, 6}, banyak titik sampel adalah ....",o:["3","4","5","6"],a:3,e:"Setiap anggota S adalah titik sampel; ada 6."},
+{q:"Kejadian muncul bilangan prima pada satu dadu, A = ....",o:["{1, 3, 5}","{2, 3, 5}","{2, 4, 6}","{3, 5}"],a:1,e:"Bilangan prima pada dadu: 2, 3, 5."},
+{q:"Titik sampel adalah ... dari ruang sampel.",o:["anggota","jumlah","peluang","rumus"],a:0,e:"Titik sampel = setiap anggota ruang sampel."}]},
+{z:"Chemical Plant",ic:"🏭",s:"Nilai peluang & komplemen",t:"Level 4 – Chemical Plant",sub:"Nilai Peluang dan Peluang Komplemen",
+m:`<h3>D. Nilai Peluang</h3><div class=f>P(A) = n(A) / n(S)</div><p>P(A) = peluang kejadian A; n(A) = banyak anggota kejadian A; n(S) = banyak anggota ruang sampel.</p>
+<p>Rentang: <b>0 = mustahil</b>, <b>0 &lt; P &lt; 1 = mungkin</b>, <b>1 = pasti</b>.</p>
+<h3>Peluang Komplemen</h3><div class=f>P(A<sup>c</sup>) = 1 − P(A)</div><p>Komplemen A adalah kejadian A tidak terjadi. Analisis: jika P(A) besar, A cenderung terjadi; jika kecil, A jarang terjadi.</p>`,
+x:ex(4,"Kotak berisi 5 bola merah, 3 bola biru, dan 2 bola kuning. Satu bola diambil.","Peluang terambil bola biru dan peluang tidak terambil bola biru.","n(S) = 5 + 3 + 2 = 10, n(biru) = 3. P(biru) = 3/10. Komplemen: P(Bc) = 1 − 3/10 = 7/10.","P(biru) = 3/10 dan P(bukan biru) = 7/10."),
+q:[{q:"Kotak berisi 4 bola merah dan 6 bola putih. Peluang terambil bola merah adalah ....",o:["4/6","4/10","6/10","1/10"],a:1,e:"n(S) = 10, n(merah) = 4, sehingga 4/10."},
+{q:"Jika P(A) = 0,3 maka P(Aᶜ) = ....",o:["0,3","0,6","0,7","1,3"],a:2,e:"P(Aᶜ) = 1 − 0,3 = 0,7."},
+{q:"Peluang muncul bilangan prima pada pelemparan satu dadu adalah ....",o:["1/6","2/6","3/6","4/6"],a:2,e:"Prima = {2, 3, 5}, n(A) = 3, maka 3/6."}]},
+{z:"Sky Sanctuary",ic:"☁️",s:"Frekuensi harapan",t:"Level 5 – Sky Sanctuary",sub:"Frekuensi Harapan",
+m:`<h3>E. Frekuensi Harapan</h3><div class=f>Fh = P(A) × N</div><p>Fh = frekuensi harapan; P(A) = peluang kejadian; N = jumlah percobaan.</p>
+<p>Frekuensi harapan adalah perkiraan berapa kali kejadian A muncul jika percobaan dilakukan sebanyak N kali. Hasilnya adalah harapan (perkiraan), bukan jaminan.</p>`,
+x:ex(5,"Sebuah uang logam dilempar 200 kali.","Frekuensi harapan muncul sisi gambar.","P(Gambar) = 1/2. Fh = 1/2 × 200 = 100.","Fh = 100 kali. Artinya, dari 200 lemparan, sisi gambar diharapkan muncul sekitar 100 kali."),
+q:[{q:"Sebuah dadu dilempar 120 kali. Frekuensi harapan muncul angka 6 adalah ....",o:["10","20","30","60"],a:1,e:"Fh = 1/6 × 120 = 20."},
+{q:"Uang logam dilempar 50 kali. Frekuensi harapan muncul gambar adalah ....",o:["10","20","25","50"],a:2,e:"Fh = 1/2 × 50 = 25."},
+{q:"Peluang hujan setiap hari 0,2. Dalam 30 hari, harapan hari hujan adalah ....",o:["3","6","9","20"],a:1,e:"Fh = 0,2 × 30 = 6 hari."}]}
+];
+const MC=[
+{q:"Sebuah uang logam dilempar satu kali. Ruang sampel yang tepat adalah ....",o:["{1, 2}","{Angka, Gambar}","{Merah, Biru}","{Gambar, 1, 2}","{Angka, 1, 2}"],a:1,e:"Uang logam hanya memiliki sisi Angka dan Gambar, S = {Angka, Gambar}."},
+{q:"Sebuah dadu dilempar satu kali. Banyak titik sampel yang mungkin muncul adalah ....",o:["2","3","4","5","6"],a:4,e:"S = {1, 2, 3, 4, 5, 6}, ada 6 titik sampel."},
+{q:"Dua uang logam dilempar bersamaan. Banyak anggota ruang sampelnya adalah ....",o:["2","3","4","5","6"],a:2,e:"S = {AA, AG, GA, GG}, n(S) = 4."},
+{q:"Sebuah dadu dilempar satu kali. Peluang muncul angka genap adalah ....",o:["1/6","2/6","3/6","4/6","5/6"],a:2,e:"Genap = {2, 4, 6}, n(A) = 3, P = 3/6."},
+{q:"Dalam sebuah kotak terdapat 5 bola merah, 3 bola biru, dan 2 bola kuning. Peluang mengambil bola biru adalah ....",o:["1/10","2/10","3/10","5/10","7/10"],a:2,e:"n(S) = 10, n(biru) = 3, P = 3/10."},
+{q:"Pernyataan yang benar mengenai nilai peluang adalah ....",o:["Selalu lebih dari 1.","Selalu negatif.","Berada antara 0 dan 1.","Hanya bernilai 0.","Tidak dapat dihitung."],a:2,e:"Nilai peluang selalu memenuhi 0 ≤ P(A) ≤ 1."},
+{q:"Sonic melempar dadu sebanyak 180 kali. Frekuensi harapan muncul angka 3 adalah ....",o:["15 kali","20 kali","25 kali","30 kali","35 kali"],a:3,e:"P(3) = 1/6, Fh = 1/6 × 180 = 30 kali."}
+];
+/* penilaian esai: tiap bagian dicek otomatis (angka/pecahan/persen/kata kunci) */
+const nums=v=>(v.match(/\d+/g)||[]).map(Number);
+function val(v){v=v.replace(/\s/g,"").replace(/,/g,".");let m=v.match(/(\d+\.?\d*)\/(\d+\.?\d*)/);if(m)return m[1]/m[2];m=v.match(/(\d+\.?\d*)(%?)/);if(!m)return null;return m[2]?m[1]/100:+m[1]}
+const eq=t=>v=>{const x=val(v);return x!==null&&Math.abs(x-t)<0.006};
+const ES=[
+{q:"Sebuah dadu dilempar satu kali.",p:[
+ {l:"a. Ruang sampel S =",h:"mis. {1,2,3,4,5,6}",c:v=>{const n=nums(v);return n.length==6&&[1,2,3,4,5,6].every(k=>n.includes(k))},k:"S = {1, 2, 3, 4, 5, 6}"},
+ {l:"b. Banyak titik sampel =",h:"angka",c:eq(6),k:"n(S) = 6"},
+ {l:"c. Kejadian muncul angka lebih dari 4, A =",h:"mis. {5,6}",c:v=>{const n=nums(v);return n.length==2&&n.includes(5)&&n.includes(6)},k:"A = {5, 6}"}],
+ s:"Langkah: (a) tulis semua mata dadu; (b) hitung anggota S; (c) pilih mata dadu yang lebih dari 4, yaitu 5 dan 6."},
+{q:"Di dalam kotak terdapat 6 bola merah, 4 bola biru, dan 5 bola hijau.",p:[
+ {l:"a. Jumlah seluruh bola =",h:"angka",c:eq(15),k:"6 + 4 + 5 = 15"},
+ {l:"b. Peluang terambil bola merah =",h:"mis. 2/5",c:eq(6/15),k:"6/15 = 2/5"},
+ {l:"c. Peluang terambil bola hijau =",h:"mis. 1/3",c:eq(5/15),k:"5/15 = 1/3"},
+ {l:"d. Peluang tidak terambil bola biru =",h:"mis. 11/15",c:eq(11/15),k:"1 − 4/15 = 11/15"}],
+ s:"Langkah: n(S) = 15. P(merah) = 6/15, P(hijau) = 5/15, P(bukan biru) = 1 − P(biru) = 1 − 4/15 = 11/15."},
+{q:"Sebuah uang logam dilempar sebanyak 300 kali.",p:[
+ {l:"a. Peluang muncul sisi gambar =",h:"mis. 1/2",c:eq(.5),k:"P(G) = 1/2"},
+ {l:"b. Frekuensi harapan muncul gambar =",h:"angka",c:eq(150),k:"Fh = 1/2 × 300 = 150"},
+ {l:"c. Jelaskan arti hasil perhitungan:",h:"tulis arti hasilnya",c:v=>v.trim().length>=15&&/150/.test(v),k:"Dari 300 lemparan, sisi gambar diharapkan muncul sekitar 150 kali."}],
+ s:"Langkah: P(G) = 1/2, Fh = P(G) × N = 1/2 × 300 = 150. Artinya sisi gambar diharapkan muncul sekitar 150 kali dari 300 lemparan (perkiraan, bukan jaminan)."}
+];
+const RANK=[[90,"SONIC MASTER","Luar biasa! Kecepatan dan ketepatanmu seperti Sonic sejati. Pertahankan dan bantu temanmu belajar!"],
+[80,"SUPER SONIC","Hebat! Sedikit lagi menuju Master. Periksa kembali bagian yang masih keliru."],
+[70,"SPEED RUNNER","Bagus! Kamu sudah di jalur yang benar. Ulangi pembahasan agar makin cepat dan tepat."],
+[0,"PRACTICE AGAIN","Jangan menyerah! Baca ulang materi dan coba lagi — setiap pelari hebat pernah jatuh."]];
+const REF=["Apa yang kamu pelajari dari materi peluang?","Apakah kamu memahami perbedaan ruang sampel dan titik sampel?","Bagaimana menentukan nilai peluang?","Apa hubungan peluang dan frekuensi harapan?","Materi apa yang paling sulit?","Bagaimana pengalaman belajar menggunakan game Sonic?"];
+const CHK=["Saya memahami ruang sampel.","Saya dapat mengidentifikasi titik sampel.","Saya dapat menentukan nilai peluang.","Saya dapat menganalisis nilai peluang.","Saya dapat menghitung frekuensi harapan."];
+
+/* ============ STATE ============ */
+const KEY="sonicProbV1";
+const fresh=()=>({name:"",cls:"",rings:0,xp:0,done:[],lv:{},fin:{mc:{},es:{}},finRings:0,fdone:false,ref:{t:[],c:[],ok:false},page:"intro",arg:0});
+let S=fresh(),step=0,music=false;
+try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)S=Object.assign(fresh(),j)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const em=()=>S.done.length+(S.fdone?1:0)+(S.ref.ok?1:0);
+const finCount=()=>Object.keys(S.fin.mc).length+Object.keys(S.fin.es).length;
+const prog=()=>Math.min(100,S.done.length*12+Math.round(finCount()*3)+(S.ref.ok?10:0));
+
+/* ============ AUDIO ============ */
+let AC,mt,mi=0;
+function tone(f,d,t,v,dl){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+(dl||0);o.type=t||"square";o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(v||.07,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d)}catch(e){}}
+const sfx={ok:()=>{tone(988,.1);tone(1319,.25,"square",.07,.09)},no:()=>tone(180,.35,"sawtooth",.07),win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.22,"square",.07,i*.12))};
+const MEL=[392,494,587,784,659,587,494,587,523,659,784,1047,784,659,587,494];
+function toggleMusic(){music=!music;clearInterval(mt);if(music){mt=setInterval(()=>{tone(MEL[mi++%MEL.length],.18,"triangle",.05)},230)}render()}
+
+/* ============ EFFECTS ============ */
+function pop(t){const d=document.createElement("div");d.className="pop";d.textContent=t;$l().appendChild(d);setTimeout(()=>d.remove(),1000)}
+const $l=()=>document.getElementById("layer");
+function confetti(){for(let i=0;i<22;i++){const d=document.createElement("div");d.className="fall";d.textContent=["💍","⭐","💎"][i%3];d.style.left=Math.random()*95+"%";d.style.animationDelay=Math.random()*.6+"s";$l().appendChild(d);setTimeout(()=>d.remove(),2600)}}
+function win(msg,cb){sfx.win();confetti();const w=document.createElement("div");w.className="win";w.innerHTML=`<div><svg width="120" height="120"><use href="#sonic"/></svg><h1>${msg}</h1><button class="btn" id="wb">Lanjut</button></div>`;$l().appendChild(w);document.getElementById("wb").onclick=()=>{w.remove();cb()}}
+function modal(h){const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class=card>${h}<button class="btn" onclick="this.closest('.modal').remove()">Tutup</button></div>`;m.onclick=e=>{if(e.target===m)m.remove()};$l().appendChild(m)}
+const showHelp=()=>modal(`<h2>Petunjuk</h2><ol><li>Isi nama dan kelas, lalu masuk ke peta.</li><li>Selesaikan level 1 sampai 5 berurutan: baca materi, pelajari contoh, lalu jawab tantangan.</li><li>Jawaban benar = 10 ring dan 20 XP. Jawaban salah menampilkan penjelasan, lalu coba lagi.</li><li>Setiap level selesai memberi Chaos Emerald dan checkpoint.</li><li>Setelah 5 level, hadapi Evaluasi Akhir (10 soal, skor maksimal 100).</li><li>Progres tersimpan otomatis di browser selama sesi.</li></ol>`);
+const showGoal=()=>modal(`<h2>Tujuan Pembelajaran</h2><p>Peserta didik mampu:</p><ol><li>Memahami konsep ruang sampel.</li><li>Mengidentifikasi titik sampel.</li><li>Menentukan nilai peluang suatu kejadian.</li><li>Menganalisis nilai peluang.</li><li>Menghitung frekuensi harapan.</li></ol>`);
+
+/* ============ VIEWS ============ */
+const views={};
+const hud=()=>`<div class=hud><b><span class=ring></span> ${S.rings}</b><b>⭐ XP ${S.xp}</b><b>Lv ${1+Math.floor(S.xp/100)}</b><b>${EMC.map((c,i)=>`<span class="em ${i<em()?"on":""}" style="background:${i<em()?c:"#888"}"></span>`).join("")}</b><div class=bar title="Progres ${prog()}%"><i style="width:${prog()}%"></i></div><button onclick="go('map')">🗺️ Peta</button><button onclick="toggleMusic()" aria-label="Musik">${music?"🔊":"🔇"}</button></div>`;
+function render(){const a=document.getElementById("app");a.innerHTML=(S.page=="intro"?"":hud())+`<main class=pg>${views[S.page]()}</main>`}
+function go(p,arg){S.page=p;if(arg!==undefined)S.arg=arg;if(p=="level")step=0;save();render();window.scrollTo(0,0)}
+
+views.intro=()=>`<div class=hero><h1>SONIC:<br>ADVENTURE OF PROBABILITY</h1><p class=sub style="font-size:1.1rem">Petualangan Menjelajahi Dunia Peluang · Matematika SMA Kelas XI</p>
+<div class=track><svg class=sonic><use href="#sonic"/></svg></div>
+<div class=chars><span class=ch>🦔 Sonic</span><span class=ch>🦊 Tails</span><span class=ch>🥊 Knuckles</span><span class=ch>🤖 Dr. Eggman</span></div>
+<button class="btn b" onclick="go('${S.name?"map":"id"}')">${S.name?"LANJUTKAN PETUALANGAN":"MULAI PETUALANGAN"}</button>
+<button class=btn onclick="showHelp()">PETUNJUK</button><button class=btn onclick="showGoal()">TUJUAN PEMBELAJARAN</button>
+<button class="btn g" onclick="toggleMusic()">${music?"🔊 Musik: Nyala":"🔇 Musik: Mati"}</button></div>`;
+
+views.id=()=>`<h2>Identitas Pelari</h2><div class=card><div class=chips><span>Mata pelajaran: Matematika</span><span>Materi: Peluang</span><span>Jenjang: SMA Kelas XI</span></div>
+<p><label for=nm><b>Nama siswa</b></label><input type=text id=nm maxlength=40 value="${esc(S.name)}" autocomplete=name></p>
+<p><label for=cl><b>Kelas</b></label><input type=text id=cl maxlength=20 placeholder="mis. XI IPA 2" value="${esc(S.cls)}"></p>
+<p id=err style="color:#c00;font-weight:700"></p><button class="btn b" onclick="start()">Masuk ke Peta ➜</button><button class="btn g" onclick="go('intro')">Kembali</button></div>`;
+function start(){const n=document.getElementById("nm").value.trim(),c=document.getElementById("cl").value.trim();if(!n||!c){document.getElementById("err").textContent="Isi nama dan kelas terlebih dahulu.";return}S.name=n;S.cls=c;go("map")}
+
+views.map=()=>{let h=`<h2>Peta Petualangan</h2><p class=sub>Halo, ${esc(S.name)} (${esc(S.cls)})! Selesaikan level secara berurutan.</p><div class=map>`;
+const cur=S.done.length;
+LV.forEach((L,i)=>{const d=S.done.includes(i),op=i==0||S.done.includes(i-1);
+h+=`<div class="node ${d?"d":op?"o":"l"}" style="margin-left:${[0,14,4,18,8][i]}%"><span class=ico>${L.ic}</span><div><b>Level ${i+1}: ${L.z}</b><br><small>${L.s}</small></div>${d?"<span title=Checkpoint>🚩</span>":""}${i==cur&&!d?"<span title='Posisi Sonic'>🦔</span>":""}${op?`<button class=btn onclick="go('level',${i})">${d?"Main lagi":"Mulai"}</button>`:"<span>🔒</span>"}</div>`});
+const all=S.done.length==5;
+h+=`<div class="node ${all?"o":"l"}" style="margin-left:12%"><span class=ico>🤖</span><div><b>Boss: Evaluasi Akhir Dr. Eggman</b><br><small>10 soal · skor maks. 100</small></div>${all?`<button class=btn onclick="go('${S.fdone?"result":"final"}')">${S.fdone?"Lihat hasil":"Mulai"}</button>`:"<span>🔒</span>"}</div>`;
+if(S.fdone)h+=`<div class=node style="margin-left:6%"><span class=ico>📝</span><div><b>Refleksi Pembelajaran</b></div><button class=btn onclick="go('reflect')">Buka</button></div>`;
+return h+`</div><p><button class="btn g" onclick="go('intro')">Halaman awal</button> <button class="btn g" onclick="resetAll()">Mulai ulang semua</button></p>`};
+function resetAll(){if(!confirm("Hapus semua progres dan mulai dari awal?"))return;S=fresh();save();render()}
+
+function chal(i){const L=LV[i],l=S.lv[i]||{ok:{},bad:{}};return L.q.map((q,k)=>{const ok=l.ok[k],bad=l.bad[k];
+return `<div class=q><p><b>${k+1}.</b> ${q.q}</p><div class=opts>${q.o.map((o,j)=>`<button class="opt ${ok&&j==q.a?"good":""} ${bad===j?"bad":""}" ${ok?"disabled":""} onclick="ans(${i},${k},${j})">${"ABCDE"[j]}. ${o}</button>`).join("")}</div>${ok?`<p class="fb g">✔ Benar! +10 ring. ${q.e}</p>`:bad!==undefined?`<p class="fb w">✘ Belum tepat. ${q.e} Coba lagi!</p>`:""}</div>`}).join("")}
+const allOk=i=>S.lv[i]&&LV[i].q.every((_,k)=>S.lv[i].ok[k]);
+function ans(i,k,o){const l=S.lv[i]=S.lv[i]||{ok:{},bad:{}};if(l.ok[k])return;
+if(o==LV[i].q[k].a){l.ok[k]=1;delete l.bad[k];S.rings+=10;S.xp+=20;sfx.ok();pop("+10 💍")}else{l.bad[k]=o;sfx.no()}save();render()}
+views.level=()=>{const i=S.arg,L=LV[i],T=["Materi","Contoh Soal","Tantangan"];
+const c=step==0?L.m:step==1?L.x:chal(i);
+let nav=step<2?`<button class="btn b" onclick="step=${step+1};render()">Lanjut ➜</button>`:allOk(i)?`<button class="btn b" onclick="finish(${i})">Selesaikan Level ✔</button>`:`<span class=sub>Jawab semua soal dengan benar untuk lanjut.</span>`;
+return `<h2>${L.t}</h2><p class=sub>${L.sub}</p><div class=tabs>${T.map((x,k)=>`<button class="${k==step?"on":""}" onclick="step=${k};render()">${x}</button>`).join("")}</div><div class=card>${c}</div>
+${step>0?`<button class="btn g" onclick="step=${step-1};render()">⬅ Kembali</button>`:""}${nav}<button class="btn g" onclick="redo(${i})">🔁 Ulangi level</button><button class="btn g" onclick="go('map')">🗺️ Kembali ke peta</button>`};
+function redo(i){const l=S.lv[i];if(l){const n=Object.keys(l.ok).length;S.rings-=10*n;S.xp-=20*n}delete S.lv[i];S.done=S.done.filter(x=>x!=i);step=0;save();render()}
+function finish(i){if(!allOk(i))return;if(!S.done.includes(i))S.done.push(i);save();
+win(i==4?"SEMUA LEVEL SELESAI!":"LEVEL CLEAR! 🚩 Checkpoint + Chaos Emerald",()=>go("map"))}
+
+/* ---- Evaluasi akhir ---- */
+views.final=()=>{let h=`<h2>Evaluasi Akhir</h2><p class=sub>Dr. Eggman menantangmu! 7 pilihan ganda (10 poin) + 3 esai (10 poin). Jawaban pilihan ganda langsung dikunci dan dibahas.</p>`;
+MC.forEach((q,i)=>{const a=S.fin.mc[i];h+=`<div class=card><b>${i+1}.</b> ${q.q}<div class=opts>${q.o.map((o,j)=>`<button class="opt ${a!==undefined&&j==q.a?"good":""} ${a===j&&j!=q.a?"bad":""}" ${a!==undefined?"disabled":""} onclick="mc(${i},${j})">${"ABCDE"[j]}. ${o}</button>`).join("")}</div>${a===undefined?"":`<p class="fb ${a==q.a?"g":"w"}">${a==q.a?"✔ Benar! +10 ring.":"✘ Kurang tepat. Jawaban benar: "+"ABCDE"[q.a]+"."} Pembahasan: ${q.e}</p>`}</div>`});
+ES.forEach((e,i)=>{const r=S.fin.es[i];h+=`<div class=card><b>${i+8}.</b> ${e.q}${e.p.map((p,k)=>`<p><label>${p.l}</label><input type=text id="e${i}_${k}" placeholder="${p.h}" value="${r?esc(r.v[k]):""}" ${r?"disabled":""}>${r?`<span class="fb ${r.ok[k]?"g":"w"}">${r.ok[k]?"✔ Benar":"✘ Jawaban: "+p.k}</span>`:""}</p>`).join("")}
+${r?`<p class="fb g"><b>Pembahasan:</b> ${e.s}<br><b>Nilai esai: ${r.pts} / 10</b></p>`:`<button class="btn b" onclick="chk(${i})">Periksa jawaban</button>`}</div>`});
+const done=finCount()==10;
+return h+`<p>Terjawab: ${finCount()} / 10</p>${done?`<button class="btn b" onclick="endFinal()">Lihat Hasil Akhir ➜</button>`:""}<button class="btn g" onclick="go('map')">Kembali ke peta</button>`};
+function mc(i,j){if(S.fin.mc[i]!==undefined)return;S.fin.mc[i]=j;if(j==MC[i].a){S.rings+=10;S.xp+=20;S.finRings+=10;sfx.ok();pop("+10 💍")}else sfx.no();save();render()}
+function chk(i){const e=ES[i],v=e.p.map((p,k)=>document.getElementById(`e${i}_${k}`).value.trim());
+if(v.some(x=>!x)){alert("Isi semua bagian jawaban esai terlebih dahulu.");return}
+const ok=e.p.map((p,k)=>p.c(v[k])),n=ok.filter(Boolean).length,pts=Math.round(100*n/e.p.length)/10;
+S.fin.es[i]={v,ok,pts};if(n){S.rings+=n*5;S.finRings+=n*5;S.xp+=n*10;sfx.ok()}else sfx.no();save();render()}
+function endFinal(){S.fdone=true;save();const sc=score().total;win(sc>=70?"MISI SELESAI!":"COBA LAGI!",()=>go("result"))}
+function score(){let c=0,m=0;MC.forEach((q,i)=>{if(S.fin.mc[i]===q.a){c++}});let es=0,full=0;ES.forEach((e,i)=>{const r=S.fin.es[i];if(r){es+=r.pts;if(r.ok.every(Boolean))full++}});
+const total=Math.round((c*10+es)*10)/10;return{c,es:Math.round(es*10)/10,full,total,ok:c+full,bad:10-c-full}}
+views.result=()=>{const s=score(),r=RANK.find(x=>s.total>=x[0]);
+return `<div class=hero><h2>Hasil Akhir – ${esc(S.name)} (${esc(S.cls)})</h2><div class=card><div class=big>${s.total}</div><p>dari 100 poin</p><h1 style="font-size:2rem">${r[1]}</h1><p>${r[2]}</p>
+<p>Jawaban benar: <b>${s.ok}</b> · Jawaban salah: <b>${s.bad}</b> (soal esai dihitung benar jika semua bagian benar)</p><p>Pilihan ganda: ${s.c*10}/70 · Esai: ${s.es}/30</p>
+<p><small>Rank: 90–100 SONIC MASTER · 80–89 SUPER SONIC · 70–79 SPEED RUNNER · &lt;70 PRACTICE AGAIN</small></p></div>
+<button class="btn b" onclick="go('reflect')">Lanjut ke Refleksi ➜</button><button class=btn onclick="retryFinal()">Ulangi Evaluasi</button><button class="btn g" onclick="go('final')">Lihat pembahasan</button></div>`};
+function retryFinal(){S.rings-=S.finRings;S.xp=Math.max(0,S.xp-S.finRings*2);S.finRings=0;S.fin={mc:{},es:{}};S.fdone=false;save();go("final")}
+
+views.reflect=()=>`<h2>Refleksi Pembelajaran</h2><div class=card>${REF.map((q,i)=>`<p><label for=r${i}><b>${i+1}. ${q}</b></label><textarea id=r${i} oninput="sr()">${esc(S.ref.t[i]||"")}</textarea></p>`).join("")}
+<h3>Checklist Pemahaman</h3>${CHK.map((c,i)=>`<label class=ck><input type=checkbox id=c${i} ${S.ref.c[i]?"checked":""} onchange="sr()"> ${c}</label>`).join("")}
+<p id=err style="color:#c00;font-weight:700"></p><button class="btn b" onclick="endRef()">Selesai ➜</button></div>`;
+function sr(){S.ref.t=REF.map((_,i)=>document.getElementById("r"+i).value);S.ref.c=CHK.map((_,i)=>document.getElementById("c"+i).checked);save()}
+function endRef(){sr();if(S.ref.t.some(x=>!x.trim())){document.getElementById("err").textContent="Isi semua kolom refleksi terlebih dahulu.";return}S.ref.ok=true;save();win("PETUALANGAN SELESAI!",()=>go("end"))}
+
+views.end=()=>`<div class=hero><h1>CONGRATULATIONS!<br>YOU ARE A PROBABILITY MASTER!</h1><svg width="150" height="150"><use href="#sonic"/></svg>
+<div class=emring>${EMC.map((c,i)=>`<span class=em style="background:${c};animation-delay:${i*.2}s"></span>`).join("")}</div>
+<div class=card><p><b>${esc(S.name)}</b> (${esc(S.cls)}) · Skor akhir: <b>${score().total}</b> · Ring: ${S.rings} · XP: ${S.xp}</p>
+<p>Selamat! Kamu telah menyelesaikan petualangan dunia peluang. Teruslah belajar, berpikir kritis, dan jangan takut menghadapi tantangan!</p></div>
+<button class="btn b" onclick="go('map')">Kembali ke peta</button><button class=btn onclick="resetAll()">Main dari awal</button></div>`;
+
+render();
+</script>
+</body>
+</html>
